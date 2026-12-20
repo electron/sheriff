@@ -77,6 +77,25 @@ export async function getVouchedCIOctokit(org: string): Promise<Octokit> {
   return octokitMap.get(mapKey)!;
 }
 
+// Attaching the dry run output to a .permissions pull request as a pull request
+// artifact needs "pull_requests: write". Like vouched_ci this lives on its own
+// token so a missing App permission only breaks the dry run artifact.
+export async function getPullRequestArtifactsOctokit(org: string): Promise<Octokit> {
+  const mapKey = `pr_artifacts/${org}`;
+  if (!octokitMap.has(mapKey)) {
+    const creds = appCredentialsFromString(SHERIFF_GITHUB_APP_CREDS!);
+    const authOpts = await getAuthOptionsForOrg(org, creds, {
+      permissions: {
+        metadata: 'read',
+        pull_requests: 'write',
+      },
+    });
+    octokitMap.set(mapKey, new Octokit({ ...authOpts }));
+  }
+
+  return octokitMap.get(mapKey)!;
+}
+
 export async function getEnterpriseOctokit(
   enterprise: string,
   forceReadOnly = false,
