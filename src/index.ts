@@ -519,7 +519,12 @@ webhooks.on(
         mergeCommitSha = pr.data.merge_commit_sha;
       }
 
-      await queueDryRun(octokit, mergeCommitSha, event.payload.pull_request.head.sha);
+      await queueDryRun(
+        octokit,
+        event.payload.pull_request.number,
+        mergeCommitSha,
+        event.payload.pull_request.head.sha,
+      );
     }
   }),
 );
